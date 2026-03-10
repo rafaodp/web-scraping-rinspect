@@ -52,6 +52,15 @@ class BtgDataProvider:
         )
         div_aguardando_aceite.click()
 
+        # div_em_andamento = wait.until(
+        #     EC.element_to_be_clickable((
+        #         By.XPATH,
+        #         "//div[@ng-click='filtrarInspecoesEmAndamento()']"
+        #     ))
+        # )
+
+        # self.driver.execute_script("arguments[0].click();", div_em_andamento)
+
         # # === Seleciona aba "Sem Agendamento" ===
         # div_sem_agendamento = wait.until(EC.element_to_be_clickable((
         #     By.XPATH,
@@ -119,21 +128,40 @@ class BtgDataProvider:
                         By.CSS_SELECTOR,
                         'span[ng-if="campo == campoDinamicoResumo.numero_apolice"]')[1].text
 
-                    spans = modal.find_elements(
-                        By.XPATH, "//span[@class='insp360-exibe-textarea ng-binding']"
-                    )
+
+                    rows = modal.find_elements(By.XPATH, ".//div[contains(@class,'row')]")
+
+                    dados = {}
+
+                    for row in rows:
+                        try:
+                            labels = row.find_elements(By.XPATH, ".//div[contains(@class,'insp360-form-2-label')]")
+                            valores = row.find_elements(By.XPATH,
+                                                        ".//div[contains(@class,'insp360-form-2-cell') and not(contains(@class,'label'))]")
+
+                            for i in range(min(len(labels), len(valores))):
+                                campo = labels[i].text.strip()
+                                valor = valores[i].text.strip()
+
+                                if campo:
+                                    dados[campo] = valor
+
+                        except Exception as e:
+                            continue
+
+                    print(dados)
 
                     # Coleta os dados com tratamento de erro para índices
                     try:
-                        area_segurada_total = spans[1].text if len(spans) > 1 else ""
-                        numero_sinistro = spans[4].text if len(spans) > 4 else ""
-                        data_aviso_sinistro = spans[6].text if len(spans) > 6 else ""
-                        data_ocorrencia = spans[7].text if len(spans) > 7 else ""
-                        evento = spans[8].text if len(spans) > 8 else ""
-                        cultura = spans[9].text if len(spans) > 9 else ""
-                        produtividade_estimada = spans[10].text if len(spans) > 10 else ""
-                        numero_aviso = spans[11].text if len(spans) > 11 else ""
-                        cobertura_sinistrada = spans[12].text if len(spans) > 12 else ""
+                        area_segurada_total = dados.get("Área segurada (ha)", "")
+                        numero_sinistro = dados.get("N° Sinistro", "")
+                        data_aviso_sinistro = dados.get("Solicitação", "")
+                        data_ocorrencia = dados.get("Data do evento", "")
+                        evento = dados.get("Evento ocorrido", "")
+                        cultura = dados.get("Prod. Comercial", "")
+                        produtividade_estimada = dados.get("Prod. Estimada", "")
+                        numero_aviso = dados.get("Nº de Pedido", "")
+                        cobertura_sinistrada = dados.get("Cobertura Sinistrada", "")
                     except IndexError as e:
                         print(f"⚠️ Erro de índice ao coletar spans: {e}")
                         # Define valores padrão em caso de erro
