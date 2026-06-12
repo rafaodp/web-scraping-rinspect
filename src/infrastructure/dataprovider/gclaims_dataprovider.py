@@ -27,16 +27,21 @@ class GclaimsDataProvider:
         self.driver.find_element(By.ID, "btn_login").click()
         print("✅ Login enviado com sucesso!")
 
-    # ====================== RASPAGEM ======================
+# ====================== RASPAGEM ======================
     def raspar(self):
         global main_window
         pericia_lista = []
 
-        self.wait.until(
-            EC.presence_of_all_elements_located(
-                (By.CSS_SELECTOR, ".col-sm-4.col-xs-12.col-md-3.col-lg-2.ng-scope")
+        try:
+            self.wait.until(
+                EC.presence_of_all_elements_located(
+                    (By.CSS_SELECTOR, ".col-sm-4.col-xs-12.col-md-3.col-lg-2.ng-scope")
+                )
             )
-        )
+        except Exception as e:
+            self.driver.save_screenshot("erro_scraping.png")
+            print("Erro detectado na tela inicial! Foto salva como erro_scraping.png")
+            raise e
 
         pericias_list = self.driver.find_elements(
             By.CSS_SELECTOR,
