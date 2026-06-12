@@ -33,14 +33,20 @@ class GclaimsDataProvider:
         pericia_lista = []
 
         try:
+            # Tenta encontrar os cartões de perícia
             self.wait.until(
                 EC.presence_of_all_elements_located(
                     (By.CSS_SELECTOR, ".col-sm-4.col-xs-12.col-md-3.col-lg-2.ng-scope")
                 )
             )
+        except TimeoutException:
+            # Se o tempo acabar e não achar nada, é porque não tem perícia hoje.
+            print("ℹ️ Nenhuma vistoria aguardando aceite na GCLAIMS. Lista vazia.")
+            return []  # Encerra a função pacificamente e retorna vazio para o main_service
         except Exception as e:
+            # Se for outro tipo de erro (ex: site fora do ar), tira o print
             self.driver.save_screenshot("erro_scraping.png")
-            print("Erro detectado na tela inicial! Foto salva como erro_scraping.png")
+            print("Erro inesperado na tela inicial! Foto salva como erro_scraping.png")
             raise e
 
         pericias_list = self.driver.find_elements(
